@@ -1284,7 +1284,19 @@ std::string pages_in_job(const fs::path& root, const std::string& draft_id, cons
             continue;
         pages.emplace_back(name, std::move(page));
     }
-    std::sort(pages.begin(), pages.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    std::sort(pages.begin(), pages.end(), [](const auto& a, const auto& b) {
+        auto number = [](const std::string& name) {
+            int value = 0;
+            for (std::size_t i = 5; i + 3 < name.size(); ++i)
+                value = value * 10 + (name[i] - '0');
+            return value;
+        };
+        const int left = number(a.first);
+        const int right = number(b.first);
+        if (left != right)
+            return left < right;
+        return a.first < b.first;
+    });
     std::string body;
     for (const auto& page : pages) {
         if (!body.empty())
@@ -1324,8 +1336,11 @@ void scan_profile(Acc& acc, const LibraryQuery& query, const DateWindow& window,
                 const std::string name = json_string(job, "name");
                 const std::string source = json_string(job, "path");
                 const std::string spoken = json_string(job, "spoken");
+                const std::string job_root = json_string(job, "root");
                 const std::string job_id = json_string(job, "id");
                 std::string body = text_for_key(texts, spoken);
+                if (body.empty())
+                    body = text_for_key(texts, job_root);
                 std::string source_name = "transcript";
                 fs::path display;
                 if (const auto file = contained_regular(root.path, source)) {
@@ -1359,6 +1374,13 @@ void scan_profile(Acc& acc, const LibraryQuery& query, const DateWindow& window,
                             display = script;
                         }
                     }
+                }
+                const bool spoken_is_locator = spoken.find("://") != std::string::npos
+                    || spoken.find('/') != std::string::npos || spoken.find('\\') != std::string::npos;
+                if (!spoken_is_locator && visible_text(spoken)) {
+                    if (!body.empty())
+                        body.push_back('\n');
+                    body += spoken;
                 }
                 const std::string page_body = pages_in_job(root.path, draft_id, job_id);
                 const bool source_match = !body.empty() && tokens_match(body, tokens);

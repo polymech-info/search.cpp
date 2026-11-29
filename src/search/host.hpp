@@ -150,6 +150,10 @@ struct LibraryPeer {
 
 using LibraryPeersFn = std::function<std::vector<LibraryPeer>()>;
 
+/// Desktop dial of POST /v1/search/library. The request is the wire body.
+/// The result is JSON `{hits, sources, complete}`, or empty when no mesh is installed.
+using LibraryMeshFn = std::function<std::string(std::string_view request_json)>;
+
 PM_SEARCH_HOST_API void set_log(LogFn fn);
 PM_SEARCH_HOST_API void set_run_process(RunProcessFn fn);
 PM_SEARCH_HOST_API void set_rg_candidates(std::function<std::vector<std::filesystem::path>()> fn);
@@ -164,6 +168,7 @@ PM_SEARCH_HOST_API void set_parse_markdown(MarkdownFn fn);
 PM_SEARCH_HOST_API void set_markdown_looks_like(MarkdownLooksFn fn);
 PM_SEARCH_HOST_API void set_register_adapters(RegisterAdaptersFn fn);
 PM_SEARCH_HOST_API void set_library_peers(LibraryPeersFn fn);
+PM_SEARCH_HOST_API void set_library_mesh(LibraryMeshFn fn);
 
 PM_SEARCH_HOST_API void log_trace(std::string message);
 PM_SEARCH_HOST_API void log_debug(std::string message);
@@ -188,6 +193,7 @@ PM_SEARCH_HOST_API MarkdownDoc parse_markdown(std::string_view text);
 PM_SEARCH_HOST_API bool markdown_looks_like(std::string_view text);
 PM_SEARCH_HOST_API void register_adapters(SourceAdapterRegistry& registry);
 PM_SEARCH_HOST_API std::vector<LibraryPeer> library_peers();
+PM_SEARCH_HOST_API std::string library_mesh(std::string_view request_json);
 
 } // namespace host
 } // namespace media::search

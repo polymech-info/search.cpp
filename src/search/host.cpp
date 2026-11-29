@@ -21,6 +21,7 @@ MarkdownFn g_markdown;
 MarkdownLooksFn g_markdown_looks;
 RegisterAdaptersFn g_adapters;
 LibraryPeersFn g_library_peers;
+LibraryMeshFn g_library_mesh;
 
 void emit(LogLevel level, std::string message) {
   if (g_log)
@@ -51,6 +52,7 @@ void set_register_adapters(RegisterAdaptersFn fn) {
   g_adapters = std::move(fn);
 }
 void set_library_peers(LibraryPeersFn fn) { g_library_peers = std::move(fn); }
+void set_library_mesh(LibraryMeshFn fn) { g_library_mesh = std::move(fn); }
 
 void log_trace(std::string message) {
   emit(LogLevel::Trace, std::move(message));
@@ -157,6 +159,12 @@ std::vector<LibraryPeer> library_peers() {
   if (!g_library_peers)
     return {};
   return g_library_peers();
+}
+
+std::string library_mesh(std::string_view request_json) {
+  if (!g_library_mesh)
+    return {};
+  return g_library_mesh(request_json);
 }
 
 } // namespace media::search::host
