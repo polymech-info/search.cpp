@@ -141,6 +141,15 @@ using MarkdownFn = std::function<MarkdownDoc(std::string_view)>;
 using MarkdownLooksFn = std::function<bool(std::string_view)>;
 using RegisterAdaptersFn = std::function<void(SourceAdapterRegistry&)>;
 
+/// A paired library this process can already read. Empty `root` is not scanned.
+struct LibraryPeer {
+    std::string device;
+    std::string role;
+    std::filesystem::path root;
+};
+
+using LibraryPeersFn = std::function<std::vector<LibraryPeer>()>;
+
 PM_SEARCH_HOST_API void set_log(LogFn fn);
 PM_SEARCH_HOST_API void set_run_process(RunProcessFn fn);
 PM_SEARCH_HOST_API void set_rg_candidates(std::function<std::vector<std::filesystem::path>()> fn);
@@ -154,6 +163,7 @@ PM_SEARCH_HOST_API void set_open_vector_store(OpenVectorStoreFn fn);
 PM_SEARCH_HOST_API void set_parse_markdown(MarkdownFn fn);
 PM_SEARCH_HOST_API void set_markdown_looks_like(MarkdownLooksFn fn);
 PM_SEARCH_HOST_API void set_register_adapters(RegisterAdaptersFn fn);
+PM_SEARCH_HOST_API void set_library_peers(LibraryPeersFn fn);
 
 PM_SEARCH_HOST_API void log_trace(std::string message);
 PM_SEARCH_HOST_API void log_debug(std::string message);
@@ -177,6 +187,7 @@ PM_SEARCH_HOST_API std::unique_ptr<IVectorStore> open_vector_store(
 PM_SEARCH_HOST_API MarkdownDoc parse_markdown(std::string_view text);
 PM_SEARCH_HOST_API bool markdown_looks_like(std::string_view text);
 PM_SEARCH_HOST_API void register_adapters(SourceAdapterRegistry& registry);
+PM_SEARCH_HOST_API std::vector<LibraryPeer> library_peers();
 
 } // namespace host
 } // namespace media::search

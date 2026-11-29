@@ -8,4 +8,4 @@ The move into `pm-search-lib` is done. This list is what is still outside the li
 4. **Slots.** `search/host.cpp` is the process-wide factory table. Tanit sets `PM_SEARCH_HOST_SINGLETONS` and compiles that TU into `pm-media` only. `tanit-chat-plugin` links `pm-search-lib` and runs `file_search`; a copy of the table in the static lib stays empty in the plugin. Standalone search leaves the TU in the static lib.
 5. **Remote.** `host::is_remote_uri` / `host::collect_remote` map to host `src/vfs` (`collect_copy_nodes`). Do not link `pm-vfs-lib` for this.
 6. **Leave `std::regex`.** Replacing it in `search_facade.cpp` or `source_adapter_code.cpp` changes match behavior.
-7. Android is not a search target.
+7. Android is not a target for the unified rg/vector facade. The profile library scan (`search/library.cpp`) is compiled into the phone agent. It reads the local profile only.

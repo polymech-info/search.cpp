@@ -35,6 +35,20 @@ Commons is added first. When this package is not top-level it links `pm-commons-
 
 `search/host.hpp` is the hook table (process runner, rg lookup, own walker, remote collect, UTF-16 ranges, bookmark folders, vector store, markdown, extra adapters). Unset hooks return a named error. The host installs them from `src/search/search_host.cpp`. When `pm-media` is shared, that TU is compiled into `pm-media`, `tanit.exe`, and `tanit-cli.exe`, because each image has its own copy of the static lib. The settings store stays on the host.
 
+## Library scan
+
+`search/library.hpp` scans a Tanit profile or a plain media folder. It does not transcribe, and it does not call VFS.
+
+A profile contributes:
+
+- `transcripts.json` and `recording-variants.json` for saved recording text. A voice version with no text of its own uses the parent take.
+- `reader/library.json`, `spoken.md`, and the phone reader's `source.md` and `page-N.md` for readings. `page-N.vK.md` is an older revision and is skipped.
+- audio, pictures, and video under `created/`, `workspace/`, and `reader/`.
+
+A folder that is not a profile is scanned as media. The day is the file's local modification time. A recording with no transcript still matches its title. `transcribe` is accepted and not run.
+
+`search library --root <dir> --json` is the CLI. The agent tool is `library_search`. `where=here` is this device. `where=peers` is only `host::library_peers()`, the profiles this process is already allowed to read. `where=all` is both. A path stored in profile metadata is read only when it stays inside that profile. Symlinks and junctions are not followed.
+
 ## What is intentionally absent
 
 - A link to `pm-vfs-lib`. Remote listing is `host::collect_remote`. The desktop walker `collect_copy_at` is not this package and not `packages/vfs.cpp`.

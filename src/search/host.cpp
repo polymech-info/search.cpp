@@ -20,6 +20,7 @@ OpenVectorStoreFn g_vectors;
 MarkdownFn g_markdown;
 MarkdownLooksFn g_markdown_looks;
 RegisterAdaptersFn g_adapters;
+LibraryPeersFn g_library_peers;
 
 void emit(LogLevel level, std::string message) {
   if (g_log)
@@ -49,6 +50,7 @@ void set_markdown_looks_like(MarkdownLooksFn fn) {
 void set_register_adapters(RegisterAdaptersFn fn) {
   g_adapters = std::move(fn);
 }
+void set_library_peers(LibraryPeersFn fn) { g_library_peers = std::move(fn); }
 
 void log_trace(std::string message) {
   emit(LogLevel::Trace, std::move(message));
@@ -149,6 +151,12 @@ bool markdown_looks_like(std::string_view text) {
 void register_adapters(SourceAdapterRegistry &registry) {
   if (g_adapters)
     g_adapters(registry);
+}
+
+std::vector<LibraryPeer> library_peers() {
+  if (!g_library_peers)
+    return {};
+  return g_library_peers();
 }
 
 } // namespace media::search::host
