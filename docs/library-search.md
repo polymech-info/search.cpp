@@ -51,6 +51,12 @@ When `inputs` and `path` are omitted, `file_search_preset_inputs` asks `search_p
 
 `/v1/chat/typeahead-presets` and `/v1/chat/search-names` stay on this machine. A paired peer is not admitted to them, so a local bookmark is not a remote search root.
 
+### Memory
+
+A later turn does not keep the tool body. `library_search` and `file_search` each write one session item per hit, at most eight. `<aggregate>` is the `file_search` envelope and is not an item.
+
+A hit on this device stores the filesystem path. A hit on a paired device stores `device` as that device id and `path` as the pull route, `GET /v1/search/artifacts/<id>/media`, or `/text` when only the text is open. That route is the get. The phone copy under `library-cache/<device>/` is `cache_path`. It is the file already downloaded, not the path to pull again. A metadata hit has no route and is not stored. The recent-turn line shows the path and, for a paired hit, the device id.
+
 ## Features
 
 A root is either a Tanit profile or a plain media folder. A profile is recognized by `transcripts.json`, `reader/library.json`, or a `created/` directory.
@@ -271,6 +277,7 @@ Phone chat:
 Tests and the short descriptions elsewhere:
 
 - `tests/orchestrator/test-search.mjs` — `npm run test:search` (needs `tanit-cli`)
+- `packages/llm.cpp/tests/orchestrator/test-agent-memory.mjs` — `memory-artifacts` keeps the filesystem path, and for a paired hit the device id plus `GET /v1/search/artifacts/<id>/media`
 - `android/tanit/app/src/androidTest/java/com/polymech/pmimage/LibrarySearchInstrumentedTest.kt` — `npm run test:android:library`
 - `packages/search.cpp/README.md` — Library scan
 - `docs/android/overview-android.md`
@@ -278,7 +285,7 @@ Tests and the short descriptions elsewhere:
 
 ## Next
 
-- `where=peers` still also scans filesystem roots from `host::library_peers()`. The mesh call is `POST /v1/search/library` on each paired phone the desktop can dial. The phone agent does not dial the desktop yet.
+- `where=peers` still also scans filesystem roots from `host::library_peers()`. The mesh call is `POST /v1/search/library` on each paired device that shared an address. The phone dials the desktop, and the desktop dials each paired phone.
 - Desktop chat still promotes `output_path` only (`src/win/ui_next/ChatWebPanel_Agent.cpp`, `ChatWebPanel_Media.cpp`). A `library_search` hit's `hits[].path` does not become a file chip and does not open the centre viewer.
 - A reading and its generated audio are two hits. `source.md` and the wav under `created/reader` are not one artifact.
 - Case folding covers the Latin range above and treats a CJK run as one token. A full Unicode casefold would need utf8proc, which this library does not link.
