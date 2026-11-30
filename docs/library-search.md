@@ -76,7 +76,7 @@ Query:
 - `day` is `today`, `yesterday`, or `YYYY-MM-DD`. `from` / `to` (`day_from` / `day_to` on the C++ query) are inclusive local dates. A single day and a range intersect.
 - `limit` defaults to 20. The library clamps to 200. The agent tool clamps to 50.
 - `transcribe=true` is reserved. The result sets `stats.transcribe` to `not_run` and does not write a transcript.
-- Sort is newest chosen time, then title. The snippet is ASCII `...`, cut on a UTF-8 boundary.
+- Sort is newest chosen time, then title. After a paired device is merged in, the tool sorts that combined list the same way, so a newer hit from another device is not left at the end. The snippet is ASCII `...`, cut on a UTF-8 boundary.
 
 Profile text:
 
