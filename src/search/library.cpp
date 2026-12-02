@@ -312,19 +312,17 @@ bool parse_ymd(std::string_view text, int& year, unsigned& month, unsigned& day)
             return false;
         day = day * 10u + static_cast<unsigned>(text[static_cast<std::size_t>(i)] - '0');
     }
-    const std::chrono::year_month_day ymd{
-        std::chrono::year{year}, std::chrono::month{month}, std::chrono::day{day}};
-    return ymd.ok();
-}
-
-std::string format_ymd(std::chrono::year_month_day ymd)
-{
-    char buf[16];
-    std::snprintf(buf, sizeof(buf), "%04d-%02u-%02u",
-                  static_cast<int>(ymd.year()),
-                  static_cast<unsigned>(ymd.month()),
-                  static_cast<unsigned>(ymd.day()));
-    return buf;
+    // libstdc++ 10 has no std::chrono::year_month_day. mktime normalizes an
+    // impossible day (31 Feb) so a round-trip rejects it.
+    std::tm when{};
+    when.tm_year = year - 1900;
+    when.tm_mon = static_cast<int>(month) - 1;
+    when.tm_mday = static_cast<int>(day);
+    when.tm_hour = 12;
+    const std::tm entered = when;
+    if (std::mktime(&when) == static_cast<std::time_t>(-1))
+        return false;
+    return when.tm_year == entered.tm_year && when.tm_mon == entered.tm_mon && when.tm_mday == entered.tm_mday;
 }
 
 std::optional<std::string> shift_day(std::string_view day, int delta)
@@ -334,13 +332,17 @@ std::optional<std::string> shift_day(std::string_view day, int delta)
     unsigned dom = 0;
     if (!parse_ymd(day, year, month, dom))
         return std::nullopt;
-    const std::chrono::year_month_day ymd{
-        std::chrono::year{year}, std::chrono::month{month}, std::chrono::day{dom}};
-    const std::chrono::year_month_day out{
-        std::chrono::sys_days{ymd} + std::chrono::days{delta}};
-    if (!out.ok())
+    std::tm when{};
+    when.tm_year = year - 1900;
+    when.tm_mon = static_cast<int>(month) - 1;
+    when.tm_mday = static_cast<int>(dom) + delta;
+    when.tm_hour = 12;
+    if (std::mktime(&when) == static_cast<std::time_t>(-1))
         return std::nullopt;
-    return format_ymd(out);
+    char buf[16];
+    std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d",
+                  when.tm_year + 1900, when.tm_mon + 1, when.tm_mday);
+    return buf;
 }
 
 std::optional<std::string> resolve_day_token(const std::string& token, std::string& error)
